@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asterion Bridge · 在 iPhone 上继续 Alma 对话</title>
+<meta name="description" content="独立的 Alma 插件。在同一局域网内，用 iPhone 上的 T3 Code 或 Orca 打开 Mac 上的 Alma 对话，继续聊天。">
+<link rel="icon" href="asterion-b2.png">
+<style>
+:root{--ink:#252440;--text:#55546c;--blue:#4d569f;--paper:#fbfbff;--ice:#e9ecff;--peach:#ffcd99;--line:#d9dcec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+a{text-underline-offset:4px}a:hover{color:var(--blue)}button{border:0;background:none}
+:focus-visible{outline:3px solid #e27939;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.25}
+main,nav,footer{width:min(1170px,89%);margin:auto}
+nav,footer,.brand,.actions,.switch,.head,.demofoot{display:flex;align-items:center}
+nav,footer,.head,.demofoot{justify-content:space-between}
+nav{height:92px;gap:32px}nav a,footer a{text-decoration:none;font-size:15px;font-weight:550}
+.brand{gap:11px;margin-right:auto;font-size:21px;letter-spacing:-.7px;font-weight:700}
+.brand img{width:40px;border-radius:12px}
+.hero{display:grid;grid-template-columns: 1fr 1.02fr;align-items:center;padding:44px 0 80px;gap:5%}
+h1{font-size:clamp(38px,4.24vw,61px);letter-spacing:-.045em;line-height:1.23;font-weight:780}
+.intro>p{color:var(--text);font-size:18px;max-width:27em;margin:26px 0 32px}
+.actions{gap:25px;flex-wrap:wrap}.actions a{text-decoration:none;font-weight:600}
+.primary{display:inline-flex;align-items:center;gap:20px;color:white;background:var(--blue);padding:12px 23px;border-radius:14px}
+.primary:hover{background:#343d83;color:white}
+small{display:block;font-size:13px;color:var(--text);margin-top:21px}
+.demo{position:relative;background:#525ba3;border-radius:42px;isolation:isolate;overflow:hidden;padding:28px 6% 23px;color:white}
+.demo:before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-radial-gradient(circle at 96% 87%,transparent 0 44px,#ffffff20 45px 46px,transparent 47px 67px)}
+.mascot{position:absolute;bottom:-2px;right:-6px;width:44%;clip-path:polygon(0 40%,81% 40%,81% 60%,100% 60%,100% 100%,0 100%);z-index:-1}
+.switch{width:fit-content;gap:4px;background:#393f7b;padding:4px;border-radius:14px}
+.switch button{border-radius:10px;font-size:14px;font-weight:650;min-width:92px;padding:6px 15px}
+.switch button[aria-pressed=true]{color:var(--ink);background:white}
+.spark{position:absolute;right:10%;top:10%;width:45px;fill:var(--peach)}
+.screen{width:88%;margin:28px auto 0;background:white;border:1px solid #dedffe;border-radius:22px;padding:19px 21px;color:var(--ink);font-size:14px;box-shadow:0 14px 30px #1c20462e}
+.head{font-weight:650;padding-bottom:12px;border-bottom:1px solid var(--line);gap:8px}
+.head img{width:25px;border-radius:8px}.head span{margin-right:auto}.head em{font-style:normal;font-size:12px;color:var(--blue)}
+.bubble{line-height:1.56;padding:9px 14px;background:#f0f1f9;width:fit-content;margin-top:14px;border-radius:13px 13px 13px 3px}
+.ask{margin-left:auto;background:var(--ice);border-radius:13px 13px 3px 13px}
+.prompt{color:var(--blue);font-size:13px;font-weight:650;padding:7px 0 0;margin-top:9px}
+.prompt:hover{text-decoration:underline}.demofoot{margin-top:26px;font-size:13px;color:#f0f1ff;padding-bottom:12px}
+.demofoot span{max-width:54%}.animated{animation:enter .22s ease-out}@keyframes enter{from{opacity:.15;transform:translateY(4px)}}
+.block{display:grid;grid-template-columns:34% 1fr;border-top:1px solid var(--line);padding:65px 0 74px;gap:5%}
+h2{font-size:clamp(29px,3vw,40px);letter-spacing:-.03em}
+h3{font-size:21px;margin-bottom:10px}
+.block p,details{color:var(--text)}.block a{color:var(--blue)}
+ol{margin:0;list-style:none;counter-reset:steps;padding:0}li{position:relative;padding-left:50px;counter-increment:steps}
+li:before{content:counter(steps);position:absolute;left:0;top:-2px;border-radius:50%;background:var(--ice);color:var(--blue);width:32px;text-align:center;font:600 16px/32px ui-monospace,monospace}
+li+li{margin-top:34px}
+.code{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--ice);border-radius:12px;margin:14px 0;padding:12px 15px;gap:6px}
+code{font:14px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}.code button{font-weight:650;color:#3e488f;font-size:14px;padding:4px 0}
+details{padding-bottom:19px}details+details{border-top:1px solid var(--line);padding-top:19px}
+summary{font-weight:600;color:var(--ink);cursor:pointer;font-size:18px}details p{margin-top:10px}
+footer{padding:24px 0 38px;border-top:1px solid var(--line);gap:14px;flex-wrap:wrap;color:var(--text);font-size:14px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:45px}.intro>p{max-width:36em}.demo{width:min(100%,590px);justify-self:center}.block{grid-template-columns:1fr;gap:32px;padding:44px 0}h1{font-size:clamp(35px,7.3vw,56px)}}
+@media(max-width:570px){nav{height:72px;gap:12px}nav a:not(.brand):not(:last-child){display:none}.brand{font-size:18px}.brand img{width:34px}.hero{padding:34px 0 48px;gap:32px}.intro>p{font-size:16px;margin:19px 0 24px}.demo{padding:20px 16px;border-radius:28px}.screen{width:100%;font-size:13px;margin-top:20px;padding:14px}.head{gap:6px}.head em{font-size:11px}.spark{width:26px;top:7%}.mascot{width:38%}.demofoot{margin-top:14px;padding:0}.demofoot span{max-width:64%;font-size:12px}li{padding-left:39px}.code{padding:10px}h3{font-size:19px}.actions{gap:18px}.primary{padding:11px 17px}footer{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.animated{animation:none}}
+</style>
+</head>
+<body>
+<nav aria-label="主导航">
+<a class="brand" href="./"><img src="asterion-b2.png" alt="">Asterion Bridge</a>
+<a href="#start">安装与配对</a><a href="#faq">常见问题</a><a href="https://github.com/zkevindev/asterion">GitHub ↗</a>
+</nav>
+<main>
+<section class="hero">
+<div class="intro">
+<h1>Mac 上的 Alma，<br>在手机上接着聊。</h1>
+<p>给 Alma 装上这个独立插件，在同一局域网内，用 iPhone 上的 T3 Code 或 Orca 继续原来的对话。模型、上下文和工具审批都由 Mac 上的 Alma 管理。</p>
+<div class="actions"><a class="primary" href="#start">安装插件 <span aria-hidden="true">↓</span></a><a href="https://github.com/zkevindev/asterion/blob/main/bridge/README.md">阅读指南 ↗</a></div>
+<small>Apple Silicon · macOS 15+ · MIT 开源</small>
+</div>
+<figure class="demo" aria-label="交互式会话演示">
+<img class="mascot" src="asterion-b2.png" alt="">
+<svg class="spark" viewBox="0 0 60 46" aria-hidden="true"><path d="M19 1Q21 21 38 22Q21 24 19 44Q17 24 0 22Q17 21 19 1M48 0Q49 10 58 11Q49 12 48 22Q47 12 38 11Q47 10 48 0"/></svg>
+<div class="switch" role="group" aria-label="切换演示客户端"><button aria-pressed="true">T3 Code</button><button aria-pressed="false">Orca</button></div>
+<div class="screen">
+<div class="head"><img src="asterion-b2.png" alt=""><span>Alma · 周末观星</span><em id="client">T3 Code</em></div>
+<div class="bubble ask">周六去山顶看星星，带什么好？</div>
+<div class="bubble">带上保暖外套、红光手电和一张防潮垫。</div>
+<div id="next" aria-live="polite"></div>
+<button class="prompt" id="try">试着从手机追问 →</button>
+</div>
+<figcaption class="demofoot"><span id="caption">交互示意 · 切换客户端试试</span></figcaption>
+</figure>
+</section>
+<section class="block" id="start">
+<div><h2>把手机连到 Alma</h2><small>Alma 0.4.3186 或更高版本</small></div>
+<ol>
+<li><h3>在 Mac 上安装独立插件</h3>
+<p>当前提供测试版源码。准备好 Go、Swift 和 Node.js 后，<a href="https://github.com/zkevindev/asterion/archive/refs/heads/main.zip">下载并解压源码</a>，在项目根目录运行构建命令。</p>
+<div class="code"><code>bridge/mac/build.sh</code><button id="copy">复制命令</button></div>
+<p>将最后一行输出的目录选为 Alma 本地插件，启用后配置好聊天模型。也可以查看 <a href="https://github.com/zkevindev/asterion/releases">GitHub Releases</a> 是否有预编译包。</p></li>
+<li><h3>在同一局域网扫码配对</h3>
+<p>在 Alma 对话里按 ⌘K，打开「Asterion Bridge · 手机连接」。启动对应服务，在手机 App 里扫描 Mac 显示的配对码。两个服务独立运行，首次启动会下载所需组件。</p></li>
+<li><h3>点开原来的对话</h3>
+<p>在插件侧栏开启「自动同步 Alma 对话」。在 T3 Code 的 Asterion 项目或 Orca 的 Asterion 主工作区，点开以「Alma ·」开头的聊天。另一端的回复完成后会自动追加。</p></li>
+</ol>
+</section>
+<section class="block" id="faq"><h2>使用前想知道的事</h2>
+<div>
+<details open><summary>对话会保存到哪里？</summary><p>原对话保存在 Alma。自动同步默认关闭。开启后，普通对话的标题和文本会复制到已启动的客户端服务，已配对设备可以查看。关闭同步或删除原对话不会清除副本。隐身、归档和子对话不参与自动同步。</p></details>
+<details><summary>手机需要通过中继服务器吗？</summary><p>手机直连局域网里的 Mac。使用云端模型时，Alma 仍会访问模型服务。T3 使用 HTTP 配对，Orca 授权包含终端权限，请只在可信网络中配对自己的设备。</p></details>
+<details><summary>怎样确认消息走的是 Alma？</summary><p>T3 Code 选择端口 24241 的主机和 Asterion 提供方。Orca 选择端口 24242 的主机和 OpenCode 聊天入口。Bridge 只在自己的 Orca 配置中使用这个入口。其他主机、项目和提供方独立运行。</p></details>
+<details><summary>同步的是每个字吗？</summary><p>当前发送端可看流式回复。另一端约每两秒检查一次，回复完成后同步文本。聊天里会看到同步标记。第一次展示最近 6000 个字符，发送「更早」可以继续向前翻阅。附件、工具审批和删除操作不跨端同步。</p></details>
+</div>
+</section>
+</main>
+<footer><span>Asterion Bridge · 独立社区插件</span><a href="https://github.com/zkevindev/asterion/blob/main/AGENT.md">查看架构 ↗</a></footer>
+<script>
+const tabs=[...document.querySelectorAll('.switch button')]
+const next=document.querySelector('#next'), go=document.querySelector('#try'), caption=document.querySelector('#caption')
+let sentBy=''
+function render(){
+ const active=tabs.find(b=>b.getAttribute('aria-pressed')==='true').textContent
+ document.querySelector('#client').textContent=active
+ next.replaceChildren()
+ const sample=sentBy?['拍星空还需要什么？','带三脚架和快门线，再准备一块备用电池。']:['几点到比较合适？','日落前半小时到，趁天还亮选好位置。']
+ for(const [i,text] of sample.entries()){
+  const el=document.createElement('div')
+  el.className='bubble animated'+(i===0?' ask':'')
+  el.textContent=text
+  next.append(el)
+ }
+ go.textContent=sentBy?'重播示例 ↻':'试着从手机追问 →'
+ caption.textContent=sentBy?(active===sentBy?'已在 '+active+' 追问 · 切换查看':'已同步 '+sentBy+' 的追问 · 演示'):'交互示意 · 切换客户端试试'
+}
+tabs.forEach(tab=>tab.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===tab)));render()})
+go.onclick=()=>{sentBy=sentBy?'':document.querySelector('#client').textContent;render()}
+render()
+document.querySelector('#copy').onclick=async function(){
+ try{await navigator.clipboard.writeText('bridge/mac/build.sh');this.textContent='已复制'}catch{getSelection().selectAllChildren(document.querySelector('code'));this.textContent='请手动复制'}
+ setTimeout(()=>this.textContent='复制命令',2200)
+}
+</script>
+</body>
+</html>

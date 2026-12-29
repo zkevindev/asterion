@@ -34,15 +34,15 @@ Asterion Bridge 是 Alma 的独立插件，支持 T3 Code 和 Orca 局域网配�
 | `刷新` 或 `历史` | 重读当前对话最近的文字。发送 `更早` 继续向前翻阅 |
 | `新对话` | 解除当前关联，下一条普通消息才会在 Mac 上创建对话 |
 
-以上整条命令由插件本地处理。找不到预设入口时，在 Asterion 项目新建上述聊天并发送 `列表`。切换设备后，发送 `刷新` 即可看见其他端的回复。新消息发送前也会检查更新。客户端各有独立的原生列表，手动查看只回放选中的对话。已归档、隐身和子对话不列出，回放仅包含用户及助手文字。并发回复时，请等待上一端生成结束。
+以上整条命令由插件本地处理。找不到预设入口时，在 Asterion 项目新建上述聊天并发送 `列表`。切换设备后，发送 `刷新` 即可看见其他端的回复。新消息发送前也会检查更新。客户端各有独立的原生列表，手动查看只回放选中的对话。如果另一端正在生成回复，请等它完成。
 
 ### 查看连接
 
-在 Alma 的「手机连接」侧栏分别查看 T3 和 Orca，或询问「用 Asterion Bridge 查手机配对状态」。只读工具 `mobile_status` 提供正在运行的服务的配对记录数、最近活动时间和当前 TCP 连接数。工具调用取决于所选模型。T3 统计有效聊天授权，Orca 对已使用的手机身份去重。重复配对可能留下多条记录，网络连接数不等于已认证的设备数。Alma 原生手机管理单独统计。
+在 Alma 的「手机连接」侧栏分别查看 T3 和 Orca，或询问「用 Asterion Bridge 查手机配对状态」。只读工具 `mobile_status` 显示服务状态、配对记录数、最近活动时间和当前 TCP 连接数。服务停止时部分统计不可用。工具调用取决于所选模型。T3 统计有效聊天授权，Orca 对已使用的手机身份去重。重复配对可能留下多条记录，网络连接数不等于已认证的设备数。Alma 原生手机管理单独统计。
 
 ## 构建和安装独立 Alma 插件
 
-普通用户可按[免编译安装指南](../README.md#在-mac-上安装)操作。源码构建适用于 Apple Silicon 和 macOS 15+，需要 Go 1.23+、Swift 编译器和 Node.js 24+。从仓库根目录执行以下命令。
+预编译包可用时，按[安装指南](../README.md#在-mac-上安装)校验并解压。源码构建适用于 Apple Silicon 和 macOS 15+，需要 Go 1.23+、Swift 编译器和 Node.js 24+。从仓库根目录执行以下命令。
 
 ```sh
 bridge/mac/package.sh
@@ -52,7 +52,7 @@ bridge/mac/package.sh
 
 ### 首次启动与旧版迁移
 
-**从 1.0.0 升级时，请先卸载旧插件。** 在 Asterion 0.4.3186 上重复安装同名插件后，宿主仍可能加载旧版本。
+**升级前先停用并卸载旧插件。** 重复安装同名插件时，宿主可能继续加载旧版本。
 
 1. 在侧栏停止两个服务，然后在插件管理中停用并卸载旧版 Asterion Bridge。保留 `~/.asterion/mobile/`，这个目录包含设备凭据，请勿分享。
 2. 解压新 ZIP，选择本地安装，指向含 `manifest.json` 的 `asterion-bridge` 目录。确认列表中的插件版本与下载的版本一致。
@@ -69,7 +69,7 @@ Orca 会从官方 ZIP 提取无界面服务、移动网页和终端组件。专�
 
 ### Orca 提示需要更新电脑端
 
-如果配对成功却无法打开工作区，请检查插件的 Orca 服务是否返回 `mobileWeb.bundle.v1`。手机也会把移动工作区资源缺失显示为需要升级。构建应同时打包同一版本的 `orcad-template` 和 `app.asar.unpacked/out/mobile-web`。构建脚本会校验清单、资源及语言包。更新后重启 Orca 适配器，手机返回主机列表并重新打开原连接。
+如果配对成功却无法打开工作区，请检查插件的 Orca 服务是否返回 `mobileWeb.bundle.v1`。手机也会把移动工作区资源缺失显示为需要升级。运行组件应同时包含同一版本的 `orcad-template` 和 `app.asar.unpacked/out/mobile-web`。组件安装时会校验清单、资源及语言包。更新后重启 Orca 适配器，手机返回主机列表并重新打开原连接。
 
 ## 独立 ACP 模式
 
@@ -89,7 +89,7 @@ go test -race ./...
 go vet ./...
 mkdir -p "$HOME/.local/bin"
 go build -trimpath -o "$HOME/.local/bin/asterion-bridge" .
-"$HOME/.local/bin/asterion-bridge" --check
+"$HOME/.local/bin/asterion-bridge" --port 23001 --check
 ```
 
 看到 `Asterion ready` 和模型标识，表示 Bridge 能从本机读取模型配置。这个检查不会向模型发送消息。要验证实际回复，请完成下面的注册并发送一条测试消息。
@@ -103,10 +103,10 @@ go build -trimpath -o "$HOME/.local/bin/asterion-bridge" .
 | 名称 | `Asterion` |
 | 传输方式 | ACP v1，stdio |
 | 命令 | 运行 `echo "$HOME/.local/bin/asterion-bridge"`，粘贴输出的绝对路径 |
-| 参数 | 默认留空。若端口不同，分两项填写 `--port` 和实际端口号 |
+| 参数 | 分两项填写 `--port` 和 Alma 的实际端口号，例如 `23001` |
 | 工作目录 | 由客户端提供的项目绝对路径。日常聊天建议使用空目录 |
 
-独立 ACP 模式默认连接 `127.0.0.1:23461`。如果 Alma 使用其他端口，请在检查命令和客户端启动参数中都指定 `--port` 和实际端口号。此模式只连接本机，不监听网络端口。**启动参数中不要填写 `--check`**，该选项会在检查完成后退出。
+上例使用本机 Alma 的 `23001`。独立 ACP 命令省略参数时沿用旧端口 `23461`。如果 Alma 使用其他端口，请在检查命令和客户端启动参数中都指定 `--port` 和实际端口号。此模式只连接本机，不监听网络端口。**启动参数中不要填写 `--check`**，该选项会在检查完成后退出。
 
 ### 3. 验证接入
 
@@ -118,7 +118,7 @@ go build -trimpath -o "$HOME/.local/bin/asterion-bridge" .
 
 在 Mac 上打开 **Settings → Providers → Add provider**，选择手动配置本地命令，按上表填写。手机已配对时，直接在对应环境选择 Asterion。首次配对请使用工作台自己的配对功能。
 
-可用 [Pair.command](Pair.command) 打开 Alma，在插件侧栏中配对。
+插件自带的手机服务与上述工作台相互独立。要连接插件，可用 [Pair.command](Pair.command) 打开 Alma，在插件侧栏中配对。
 
 ## 会话、数据与权限
 

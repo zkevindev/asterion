@@ -1,6 +1,8 @@
 # Asterion Bridge third-party notices
 
-The plugin ZIP includes Bridge, its macOS pairing helper and supporting files.
+The [MIT license](LICENSE) covers the Bridge source. The plugin ZIP includes
+the Bridge executable, its macOS pairing helper, the Alma plugin UI and
+the license files listed below.
 The compiled Go program includes the Go runtime and github.com/coder/websocket
 v1.8.14. See the accompanying Go-LICENSE, Go-PATENTS and websocket-LICENSE.txt
 in the ZIP. Source licenses are available from [Go](https://go.dev/LICENSE)
@@ -22,7 +24,10 @@ excluded from the plugin archive and are subject to their own licenses.
   from the official Apple Silicon distribution for local use.
 - [Node.js 26.13.1](https://nodejs.org/dist/v26.13.1/)
   ([licenses](https://github.com/nodejs/node/blob/v26.13.1/LICENSE)).
-  The dedicated runtime and its LICENSE are installed with Orca.
+  Bridge installs this dedicated runtime and its LICENSE alongside Orca.
+
+The OpenCode entry in Orca uses the ACP command configured by Bridge in
+its dedicated profile. Bridge does not bundle the OpenCode executable.
 
 Alma and the mobile clients are supplied separately. The project is independent
 of their publishers. Do not redistribute a populated component cache or a

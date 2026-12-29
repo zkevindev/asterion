@@ -4,7 +4,7 @@
 
 ## 测试构建
 
-在 Actions → Asterion Bridge → Run workflow 选择 main。手动运行只上传保留 14 天的构建产物，跳过签名、公证和 Release。下载并解压 Actions 外层压缩包，得到插件 ZIP 和 SHA-256 文件。测试包没有 Developer ID 签名或 Apple 公证，可能被 Gatekeeper 拦截。遇到提示请使用本机源码构建，保留系统安全设置。
+有写入权限的维护者在 Actions → Asterion Bridge → Run workflow 选择 main。手动运行只上传保留 14 天的构建产物，跳过签名、公证和 Release。下载并解压 Actions 外层压缩包，得到插件 ZIP 和 SHA-256 文件。测试包没有 Developer ID 签名或 Apple 公证，可能被 Gatekeeper 拦截。遇到提示请使用本机源码构建，保留系统安全设置。
 
 本地运行 `bridge/mac/package.sh`。要额外验证官方组件，可在 bridge 目录运行以下命令。首次测试约下载 571 MB。使用单独的临时配置和本机回环端口，不需要用户配对或模型调用。
 
@@ -14,7 +14,7 @@ BRIDGE_TEST_DOWNLOAD=1 BRIDGE_TEST_EXE="$plugin/runtime/asterion-bridge" \
   go test -v -count=1 -timeout 20m -run '^TestOfficialArchives$' .
 ```
 
-已有本地缓存时，可用模拟 Alma 在临时工作区验证 T3 和 Orca 原生聊天。测试包括默认入口、历史列表、回放和续聊。
+已有本地缓存时，可用模拟 Alma 在临时工作区验证 T3 和 Orca 原生聊天。测试包括默认聊天入口、历史回放、自动创建、增量追加和原会话续聊。
 
 ```sh
 BRIDGE_TEST_EXE="$plugin/runtime/asterion-bridge" BRIDGE_TEST_COMPONENTS="$HOME/.asterion/components" \
@@ -29,8 +29,12 @@ BRIDGE_TEST_EXE="$plugin/runtime/asterion-bridge" BRIDGE_TEST_COMPONENTS="$HOME/
 2. 保护发布标签的创建权限。审核源码、第三方声明及版本号后再推送匹配清单的 `vX.Y.Z` 或 `vX.Y.Z-rc.N` 标签。普通分支推送不触发发布。
 3. 标签构建在 macOS 上运行测试、签名两个可执行文件、检查 ZIP 清单并提交公证。未配置密钥、版本不符或公证未获接受时会停止。独立发布任务校验 SHA-256 后上传 ZIP 和校验文件，候选标签标记为预发布。工作流不会改变仓库可见性。
 
-## 首次公开前
+## 发布检查
 
-- 检查当前源码、提交历史、第三方许可、图标权属、Actions 日志及历史协作记录。敏感信息扫描不能替代人工审核。
-- 如需隔离旧项目记录，保留旧库私有，用 `git archive` 导出审核过的提交，在新建的私有空库中重新初始化、验证并配置发布凭据。不要镜像旧仓库或复制 .git、dist、组件缓存、配对目录。仓库地址变化时更新下载链接和模块路径。
-- 确认公开范围后再调整可见性。无需删除旧仓库。
+- 先在干净的克隆中运行打包脚本，核对插件清单、版本和 ZIP 内文件。不要提交 `dist/`、组件缓存、聊天、配对数据或签名材料。
+- 分别用 T3 Code 和 Orca 扫码。在 Mac 新建普通聊天，手机点开续聊。验证原会话收到消息、另一端追加回复、重启后没有重复创建，隐身会话不会出现。
+- 确认测试包和签名发布包的文案与实际情况相符。没有签名材料时只做测试构建，不能把它标成已公证版本。
+
+## 产品页
+
+GitHub Pages 使用 `main` 的 `/docs` 目录。产品介绍位于 [index.html](index.html)，不依赖外部脚本。更新客户端入口、支持版本或同步范围时，一并核对[项目首页](../README.md)、[安装指南](../bridge/README.md)、[架构说明](../AGENT.md)和[第三方声明](../THIRD_PARTY_NOTICES.md)。
