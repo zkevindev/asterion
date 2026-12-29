@@ -1,0 +1,12 @@
+.DS_Store
+/dist/
+/bridge/asterion-bridge
+/bridge/plugin/runtime/
+*.test
+*.p8
+*.p12
+*.key
+*.pem
+.env
+.env.*
+.asterion/

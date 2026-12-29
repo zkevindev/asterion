@@ -1,0 +1,12 @@
+{
+  "id": "asterion-bridge",
+  "name": "Asterion Bridge",
+  "description": "用 T3 Code 和 Orca 连接这台 Mac。查看、续聊 Alma 历史对话，查询手机配对与连接状态。",
+  "version": "1.2.0-rc.3",
+  "author": "Asterion",
+  "main": "main.mjs",
+  "engines": { "alma": ">=0.4.3186" },
+  "type": ["ui", "tool"],
+  "permissions": ["tools:register", "ui:webview", "process:spawn", "network:localhost", "network:fetch", "chat:read", "chat:write"],
+  "activationEvents": ["onStartup"]
+}
