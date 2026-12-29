@@ -4,7 +4,7 @@
 
 在 iPhone 上用 **T3 Code 或 Orca** 继续 Mac 上的 Alma 对话。Asterion 是独立的 Alma 插件，只负责连接、协议转换和会话同步。模型、记忆、工具和审批都由 Alma 管理。
 
-[产品演示](https://zkevindev.github.io/asterion/) · [安装与排障](bridge/README.md) · [架构与开发约束](AGENT.md) · [测试与发布](docs/releasing.md)
+[产品演示](https://zkevindev.github.io/asterion/) · [介绍短片](https://zkevindev.github.io/asterion/#film) · [图文安装教程](https://zkevindev.github.io/asterion/guide.html) · [安装与排障](bridge/README.md) · [架构与开发约束](AGENT.md) · [测试与发布](docs/releasing.md)
 
 ## 在 Mac 上安装
 

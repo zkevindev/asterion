@@ -2,7 +2,7 @@
 
 Asterion Bridge 是 Alma 的独立插件，支持 T3 Code 和 Orca 局域网配对，也提供可单独运行的 ACP 命令。下文用「Alma」指 Mac 上的宿主应用。手机中的专用项目名为 Asterion。
 
-[项目首页](../README.md) · [架构图与会话流程](../AGENT.md)
+[项目首页](../README.md) · [图文安装教程](https://zkevindev.github.io/asterion/guide.html) · [架构图与会话流程](../AGENT.md)
 
 ## 在 iPhone 上使用
 
