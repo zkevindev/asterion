@@ -23,6 +23,7 @@ nav{height:92px;gap:32px}nav a,footer a{text-decoration:none;font-size:15px;font
 .hero{display:grid;grid-template-columns: 1fr 1.02fr;align-items:center;padding:44px 0 80px;gap:5%}
 h1{font-size:clamp(38px,4.24vw,61px);letter-spacing:-.045em;line-height:1.23;font-weight:780}
 .intro>p{color:var(--text);font-size:18px;max-width:27em;margin:26px 0 32px}
+.intro strong{display:block;color:var(--blue);font-size:1.12em;margin-bottom:6px}
 .actions{gap:25px;flex-wrap:wrap}.actions a{text-decoration:none;font-weight:600}
 .primary{display:inline-flex;align-items:center;gap:20px;color:white;background:var(--blue);padding:12px 23px;border-radius:14px}
 .primary:hover{background:#343d83;color:white}
@@ -68,7 +69,7 @@ footer{padding:24px 0 38px;border-top:1px solid var(--line);gap:14px;flex-wrap:w
 <section class="hero">
 <div class="intro">
 <h1>Mac 上的 Alma，<br>在手机上接着聊。</h1>
-<p>给 Alma 装上这个独立插件，在同一局域网内，用 iPhone 上的 T3 Code 或 Orca 继续原来的对话。模型、上下文和工具审批都由 Mac 上的 Alma 管理。</p>
+<p><strong>Mac 上只需运行 Alma 和 Bridge</strong>无需安装 T3 Code 或 Orca 桌面版。Bridge 插件会按需下载并管理运行组件。在同一局域网内，用 iPhone 上的 T3 Code 或 Orca 扫码，就能继续原来的对话。</p>
 <div class="actions"><a class="primary" href="#start">安装插件 <span aria-hidden="true">↓</span></a><a href="https://github.com/zkevindev/asterion/blob/main/bridge/README.md">阅读指南 ↗</a></div>
 <small>Apple Silicon · macOS 15+ · MIT 开源</small>
 </div>
@@ -101,6 +102,7 @@ footer{padding:24px 0 38px;border-top:1px solid var(--line);gap:14px;flex-wrap:w
 </section>
 <section class="block" id="faq"><h2>使用前想知道的事</h2>
 <div>
+<details open><summary>卸载 Mac 上的 T3 Code 和 Orca 后，iPhone 还能连接 Alma 吗？</summary><p>可以。Bridge 独立管理运行组件和配对数据。只卸载这两个桌面应用，不会影响已与 Bridge 配对的手机。请保留 iPhone 上要用的 App，并在 Mac 上保持 Alma 和对应的 Bridge 服务运行。</p><p>如果使用清理工具，请保留 <code>~/.asterion/components/</code> 中的运行组件和 <code>~/.asterion/mobile/</code> 中的配对数据。</p></details>
 <details open><summary>对话会保存到哪里？</summary><p>原对话保存在 Alma。自动同步默认关闭。开启后，普通对话的标题和文本会复制到已启动的客户端服务，已配对设备可以查看。关闭同步或删除原对话不会清除副本。隐身、归档和子对话不参与自动同步。</p></details>
 <details><summary>手机需要通过中继服务器吗？</summary><p>手机直连局域网里的 Mac。使用云端模型时，Alma 仍会访问模型服务。T3 使用 HTTP 配对，Orca 授权包含终端权限，请只在可信网络中配对自己的设备。</p></details>
 <details><summary>怎样确认消息走的是 Alma？</summary><p>T3 Code 选择端口 24241 的主机和 Asterion 提供方。Orca 选择端口 24242 的主机和 OpenCode 聊天入口。Bridge 只在自己的 Orca 配置中使用这个入口。其他主机、项目和提供方独立运行。</p></details>
