@@ -50,6 +50,15 @@ figure a{display:block;cursor:zoom-in}
 figcaption{font-size:14px;line-height:1.65;margin-top:8px}
 footer{border-top:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}
 @media(max-width:760px){body{font-size:16px}section{grid-template-columns:1fr;gap:19px;padding:32px 0}header{padding:24px 0 34px}nav{gap:12px}.brand{font-size:17px}.brand img{width:32px}nav a:not(.brand):not(:last-child){display:none}.jump{gap:8px 16px}h2 span{display:inline-block;margin-right:12px}figure{margin:17px 0}pre,code{font-size:14px}}
+dialog{padding:0;border:0;border-radius:16px;background:#f4f5ff;color:var(--ink);width:min(1200px,96vw);max-width:96vw;max-height:97dvh}
+dialog::backdrop{background:#171832d9}
+dialog img{width:100%;height:auto;max-height:calc(95dvh - 64px);object-fit:contain;display:block}
+dialog div{display:flex;align-items:center;justify-content:space-around;gap:4px;padding:8px}
+dialog button,dialog a,dialog output{font:600 15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--blue);white-space:nowrap}
+dialog button,dialog a{border:none;background:transparent;cursor:pointer;padding:9px 5px;text-decoration:none}
+dialog button:disabled{opacity:.35;cursor:default}
+@media(max-width:380px){dialog button,dialog a,dialog output{font-size:13px}}
+@media(min-width:900px){main{width:min(1180px,91%)}section{grid-template-columns:24% minmax(0,1fr);gap:5%}}
 </style>
 </head>
 <body id="top">
@@ -58,7 +67,7 @@ footer{border-top:1px solid var(--line);justify-content:space-between;flex-wrap:
 <header>
 <small>图文安装教程 · Mac 与 iPhone</small>
 <h1>从安装到用手机续聊</h1>
-<p>在 Mac 上给 Alma 装好 Bridge，再用 iPhone 上的 T3 Code 或 Orca 扫码。选一款就能开始，Mac 无需安装它们的桌面版。</p>
+<p><a href="https://alma.now/">Alma</a> 是一款支持多种模型和工具的 AI 助手。在 Mac 上给它安装 Bridge 后，用 iPhone 上已有的 T3 Code 或 Orca 扫码即可。手机无需另装客户端，Mac 也无需安装它们的桌面版。</p>
 <div class="jump"><a href="#prepare">准备文件</a><a href="#install">在 Alma 添加插件</a><a href="#start">启动服务</a><a href="#pair">扫码配对</a><a href="#sync">同步会话</a><a href="#check">验证与排障</a></div>
 </header>
 <section id="prepare"><h2><span>第 1 步</span>准备插件文件夹</h2><div>
@@ -95,7 +104,7 @@ footer{border-top:1px solid var(--line);justify-content:space-between;flex-wrap:
 <p>回到 Alma 对话，按 <kbd>⌘K</kbd> 搜索并打开 <strong>Asterion Bridge · 手机连接</strong>，也可点输入框工具栏的二维码图标。</p>
 <figure><a href="guide/06-entry.png"><img src="guide/06-entry.png" width="1200" height="720" alt="Alma 右侧栏中选中的二维码图标和 Asterion Bridge 手机连接标题"></a><figcaption>图 06 · 看到「手机连接」标题就进入了 Bridge 面板。</figcaption></figure>
 <p>在你要用的 App 下点<strong>「启动服务」</strong>。首次启动会下载、校验并缓存组件。T3 Code 约 164 MB，Orca 约 407 MB。两项独立运行，可以只启动一项。</p>
-<figure><a href="guide/07-first.png"><img src="guide/07-first.png" width="1200" height="720" alt="首次启动时 T3 Code 和 Orca 各有单独的启动服务按钮"></a><figcaption>图 07 · 用空配置加载实际插件面板的截图。首次使用时两项均为「已停止」。</figcaption></figure>
+<figure><a href="guide/07-first.png"><img src="guide/07-first.png" width="1200" height="720" alt="首次启动时 T3 Code 和 Orca 各有单独的启动服务按钮"></a><figcaption>图 07 · 空配置下的真实插件面板，两项服务并排展示。首次使用时两项均为「已停止」。</figcaption></figure>
 <p>等状态变成绿色「运行中」，按钮变成「显示配对码」。<strong>运行中只代表 Mac 已准备好接入。</strong>是否配对成功要看下一步的记录。</p>
 </div></section>
 <section id="pair"><h2><span>第 4 步</span>用 iPhone 扫码</h2><div>
@@ -127,5 +136,40 @@ footer{border-top:1px solid var(--line);justify-content:space-between;flex-wrap:
 </div></section>
 </main>
 <footer><a href="#top">回到顶部 ↑</a><a href="https://github.com/zkevindev/asterion/blob/main/bridge/README.md">更多配置与排障 ↗</a></footer>
+<dialog aria-label="放大查看操作截图">
+<div><button id="prev">← 上一张</button><output aria-live="polite"></output><button id="next">下一张 →</button><a target="_blank" rel="noopener">原图</a><button id="dismiss">关闭</button></div>
+</dialog>
+<script>
+const gallery=document.querySelector('dialog')
+const shots=[...document.querySelectorAll('figure a')]
+const prev=gallery.querySelector('#prev'), next=gallery.querySelector('#next')
+let at=0
+function showShot(i){
+  at=Math.max(0,Math.min(i,shots.length-1))
+  const img=shots[at].querySelector('img').cloneNode()
+  gallery.querySelector('img')?.remove()
+  gallery.prepend(img)
+  gallery.querySelector('a').href=shots[at].href
+  gallery.querySelector('output').value=(at+1)+' / '+shots.length
+  const active=document.activeElement
+  prev.disabled=at===0
+  next.disabled=at===shots.length-1
+  if(active===next && next.disabled)prev.focus({preventScroll:true})
+  if(active===prev && prev.disabled)next.focus({preventScroll:true})
+}
+if(gallery.showModal) shots.forEach((link,i)=>link.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  showShot(i)
+  gallery.showModal()
+}))
+prev.onclick=()=>showShot(at-1)
+next.onclick=()=>showShot(at+1)
+gallery.querySelector('#dismiss').onclick=()=>gallery.close()
+gallery.onkeydown=e=>{
+  if(e.key==='ArrowRight')showShot(at+1)
+  if(e.key==='ArrowLeft')showShot(at-1)
+}
+</script>
 </body>
 </html>
