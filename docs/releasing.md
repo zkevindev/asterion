@@ -25,9 +25,18 @@ BRIDGE_TEST_EXE="$plugin/runtime/asterion-bridge" BRIDGE_TEST_COMPONENTS="$HOME/
 
 ## 版本标签
 
+**v1.2.0 是一次性例外**。仅此标签使用未经 Developer ID 签名、未经 Apple 公证的正式包。工作流仍核对版本、测试、校验发布包，并在 Release 中提示 Gatekeeper 风险。提交市场时使用此次标签构建的 `Asterion-Marketplace-unsigned`，在 PR 中保留同样的说明。其他标签仍按下面的流程签名和公证。
+
 1. 在 GitHub Actions secrets 中配置 Developer ID Application 证书及私钥导出的 P12（`APPLE_CERT_P12_BASE64`）、密码（`APPLE_CERT_PASSWORD`）、App Store Connect 团队 API 密钥（`APPLE_KEY_P8_BASE64`）、`APPLE_KEY_ID` 和 `APPLE_ISSUER_ID`。两份文件均使用单行 Base64。不要将这些材料提交到 Git。
 2. 保护发布标签的创建权限。审核源码、第三方声明及版本号后再推送匹配清单的 `vX.Y.Z` 或 `vX.Y.Z-rc.N` 标签。普通分支推送不触发发布。
 3. 标签构建在 macOS 上运行测试、签名两个可执行文件、检查 ZIP 清单并提交公证。未配置密钥、版本不符或公证未获接受时会停止。独立发布任务校验 SHA-256 后上传 ZIP 和校验文件，候选标签标记为预发布。工作流不会改变仓库可见性。
+
+## 提交 Alma 插件市场
+
+1. 运行 `bridge/mac/package.sh`。脚本生成完整插件包和 `dist/Asterion-Marketplace-v<版本>.zip`。后者包含 `plugins/asterion-bridge/` 和一条 `registry-entry.json`。脚本用本地 ZIP 模拟下载，验证安装、缓存和两个原生程序的启动。测试产物只供本地验证，不能提交到市场。
+2. 等待正式标签工作流和 GitHub Release 全部完成。下载**同一次运行**的市场构建产物（常规为 `Asterion-Marketplace-signed`，v1.2.0 见上方例外）并解压内层 ZIP。核对插件目录中 `runtime.json` 的版本、字节数和 SHA-256 与 Release 资产一致。签名和重打包会改变摘要，请勿用本地重建的清单替代。
+3. 在干净的 Alma 测试配置中，从本地安装上述轻量目录。确认首次点击才下载，验证下载进度、取消、重试、离线复用和真实手机配对。市场版按标签下载完整 ZIP，校验后只保留其中的运行目录。正式包下载地址固定为 `https://github.com/zkevindev/asterion/releases/download/v<版本>/Asterion-Bridge-v<版本>-macos-arm64.zip`。
+4. 向 [yetone/alma-plugins](https://github.com/yetone/alma-plugins) 提交 PR。复制 `plugins/asterion-bridge/`，把 `registry-entry.json` 的对象并入根目录 `registry.json` 的 `plugins` 数组，更新 `lastUpdated`。升级时按 ID 替换条目并保留原有统计。不要提交整个 ZIP、独立的条目文件或原生程序。PR 说明支持平台、下载来源、校验机制、监听端口、聊天访问和 Orca 终端权限。合并后从市场复测安装和更新。
 
 ## 发布检查
 

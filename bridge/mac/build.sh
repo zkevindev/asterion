@@ -10,9 +10,9 @@ runtime="$dest/runtime"
 go mod verify
 go test -race ./...
 go vet ./...
-node --test plugin_test.mjs
+node --test plugin_test.mjs marketplace_test.mjs
 mkdir -p "$runtime"
-cp plugin/{manifest.json,main.mjs,panel.html} ../{LICENSE,THIRD_PARTY_NOTICES.md} "$dest/"
+cp plugin/{manifest.json,main.mjs,runtime.mjs,panel.html} ../{LICENSE,THIRD_PARTY_NOTICES.md} "$dest/"
 cp "$(go env GOROOT)/LICENSE" "$dest/Go-LICENSE"
 cp "$(go env GOROOT)/PATENTS" "$dest/Go-PATENTS"
 cp "$(go list -m -f '{{.Dir}}' github.com/coder/websocket)/LICENSE.txt" "$dest/websocket-LICENSE.txt"

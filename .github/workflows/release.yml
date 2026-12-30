@@ -35,8 +35,13 @@ jobs:
       - name: Package test build
         if: github.event_name == 'workflow_dispatch'
         run: bridge/mac/package.sh
+      - name: Package v1.2.0 without Developer ID signing or notarization
+        if: github.event_name == 'push' && github.ref == 'refs/tags/v1.2.0'
+        run: |
+          test "v$(node -p "require('./bridge/plugin/manifest.json').version")" = "$GITHUB_REF_NAME"
+          bridge/mac/package.sh
       - name: Sign, package and notarize tag build
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.ref != 'refs/tags/v1.2.0'
         env:
           RELEASE_TAG: ${{ github.ref_name }}
           APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
@@ -49,8 +54,15 @@ jobs:
         with:
           name: Asterion-Bridge-macos-arm64
           path: |
-            dist/*.zip
-            dist/*.zip.sha256
+            dist/Asterion-Bridge-v*.zip
+            dist/Asterion-Bridge-v*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Asterion-Marketplace-${{ github.event_name == 'workflow_dispatch' && 'test' || github.ref == 'refs/tags/v1.2.0' && 'unsigned' || 'signed' }}
+          path: dist/Asterion-Marketplace-v*.zip
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -78,6 +90,20 @@ jobs:
           sha256sum --check "$zip.sha256"
           flags=()
           if [[ "$TAG" == *-rc.* ]]; then flags+=(--prerelease); fi
+          if [[ "$TAG" == v1.2.0 ]]; then
+            cat > notes.md <<'NOTES'
+          **v1.2.0 未使用 Apple Developer ID 签名，也未经过 Apple 公证。macOS Gatekeeper 可能阻止运行。** 如遇拦截，请保留系统安全设置，按[源码构建说明](https://github.com/zkevindev/asterion/tree/v1.2.0#在-mac-上安装)在本机构建。
+
+          在 iPhone 上通过 T3 Code 或 Orca 继续 Mac 上的 Alma 对话。支持历史回放、可选自动同步和设备状态查询。新增插件市场安装支持，市场收录进度由 Alma 维护者决定。
+
+          需要 Apple Silicon、macOS 15+ 和 Alma 0.4.3186+。下载下方 macOS ZIP 和同名 .sha256 文件，运行 `shasum -a 256 -c Asterion-Bridge-v1.2.0-macos-arm64.zip.sha256`，确认 OK 后解压。在 Alma 插件设置中从本地安装 asterion-bridge 目录并启用。首次启动按需下载协议组件。
+
+          只在可信局域网内配对。已授权设备可以访问普通对话，T3 使用 HTTP，Orca 还可使用 Mac 终端。详见[安装与权限说明](https://github.com/zkevindev/asterion/tree/v1.2.0/bridge)。
+          NOTES
+            gh release create "$TAG" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "Asterion Bridge $TAG" --notes-file notes.md
+            exit 0
+          fi
           gh release create "$TAG" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes --title "Asterion Bridge $TAG" "${flags[@]}" \
             --notes "macOS 15+ · Apple Silicon。下载并解压插件 ZIP，在 Alma 中从本地安装含 manifest.json 的目录。首次启用对应服务时会从官方站点下载组件。"

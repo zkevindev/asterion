@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, renameSync, existsSync, rmSync } from 'nod
 import { userInfo } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
+import { runtimeSource, installedRuntime, installRuntime, InstallError } from './runtime.mjs'
 
 const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 14h3v3h4m-7 4h3m4 0v-1"/></svg>'
 const services = ['t3', 'orca']
@@ -10,7 +11,9 @@ const services = ['t3', 'orca']
 export function activate(context) {
   const port = Number(process.env.ALMA_PORT || 23001)
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid Alma port')
-  const runtime = join(context.extensionPath, 'runtime')
+  const source = runtimeSource(context)
+  let needsDownload = !!source.spec && !installedRuntime(source)
+  let installation
   const panel = context.ui.createPanel({
     id: 'mobile', title: 'Asterion Bridge', icon,
     html: readFileSync(join(context.extensionPath, 'panel.html'), 'utf8')
@@ -21,7 +24,10 @@ export function activate(context) {
   let disposed = false
 
   function snapshot() {
-    return { port, services: Object.fromEntries(states), autoSync: existsSync(marker('history')) }
+    return {
+      port, services: Object.fromEntries(states), autoSync: existsSync(marker('history')),
+      setup: { error: source.error, needsDownload, version: source.spec?.version, bytes: source.spec?.bytes }
+    }
   }
   function publish() {
     if (!disposed) panel.postMessage(snapshot())
@@ -47,9 +53,48 @@ export function activate(context) {
     }
   }
 
-  function start(id) {
-    if (disposed || jobs.has(id)) return
-    change(id, { phase: 'starting', address: '', error: '', presence: null })
+  // Both services use the same runtime. Cancelling one leaves the other
+  // subscribed, and deactivation waits for the final download to unwind.
+  function prepare(id) {
+    if (!installation) {
+      const controller = new AbortController()
+      const waiting = new Set()
+      const task = { controller, waiting, progress: '正在连接 GitHub' }
+      installation = task
+      task.done = installRuntime(source, controller.signal, progress => {
+        task.progress = progress
+        for (const key of waiting) change(key, { progress })
+      }).then(runtime => {
+        if (disposed || controller.signal.aborted) return
+        needsDownload = false
+        installation = undefined
+        for (const key of waiting) launch(key, runtime)
+      }).catch(err => {
+        const error = err instanceof InstallError ? err.message : 'Bridge 安装失败，请检查网络和磁盘空间后重试。'
+        for (const key of waiting) change(key, { phase: 'off', progress: '', error })
+      }).finally(() => {
+        if (installation === task) installation = undefined
+      })
+    }
+    installation.waiting.add(id)
+    change(id, { phase: 'installing', progress: installation.progress, error: '' })
+  }
+
+  function start(id, confirmed = false) {
+    if (disposed || jobs.has(id) || installation?.waiting.has(id)) return
+    const runtime = installedRuntime(source)
+    if (runtime) {
+      needsDownload = false
+      return launch(id, runtime)
+    }
+    needsDownload = !!source.spec
+    if (confirmed && needsDownload) return prepare(id)
+    panel.show()
+    publish()
+  }
+
+  function launch(id, runtime) {
+    change(id, { phase: 'starting', progress: '', address: '', error: '', presence: null })
     // The sidecar may have a virtual HOME. Resolve the Mac login's real
     // profile, and never forward Alma's storage keys or cloud credentials.
     const child = spawn(join(runtime, 'asterion-bridge'), ['--mobile', id, '--port', String(port)], {
@@ -111,6 +156,14 @@ export function activate(context) {
 
   function stop(id, persist = true) {
     if (persist) remember(id, false)
+    if (installation?.waiting.delete(id)) {
+      change(id, { phase: 'off', progress: '', error: '' })
+      if (installation.waiting.size) return
+      const task = installation
+      installation = undefined
+      task.controller.abort()
+      return task.done
+    }
     const job = jobs.get(id)
     if (!job || job.stopping) return job?.done
     job.stopping = true
@@ -138,6 +191,7 @@ export function activate(context) {
     const id = msg?.id
     if (!services.includes(id)) return
     switch (msg.action) {
+      case 'install-start': start(id, true); break
       case 'start': start(id); break
       case 'stop': void stop(id); break
       case 'pair':
@@ -184,7 +238,7 @@ export function activate(context) {
   command('status', 'Asterion Bridge · 服务状态', snapshot)
   for (const id of services) {
     command('start-' + id, 'Asterion Bridge · 启动 ' + (id === 't3' ? 'T3 Code' : 'Orca'), () => start(id))
-    if (existsSync(marker(id))) start(id)
+    if (!needsDownload && !source.error && existsSync(marker(id))) start(id)
   }
   return { async dispose() {
     disposed = true

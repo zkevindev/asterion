@@ -105,6 +105,12 @@ func TestMobileHistoryIntegration(t *testing.T) {
 				}
 				time.Sleep(150 * time.Millisecond)
 			}
+			if kind == "orca" {
+				old := shellArg(filepath.Join(home, "plugins/asterion-bridge/runtime/asterion-bridge")) + " --port 23001 --alma-history"
+				if err := h.orcaSetting(ctx, "settings.mutateAgentLaunch", obj{"type": "command", "agent": "opencode", "value": old}, nil); err != nil {
+					t.Fatal(err)
+				}
+			}
 			if err := h.prepare(ctx); err != nil {
 				t.Fatal(err)
 			}

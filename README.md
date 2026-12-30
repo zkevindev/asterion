@@ -10,7 +10,11 @@
 
 需要 Apple Silicon、macOS 15 或更高版本，以及已配置模型的 Alma 0.4.3186 或更高版本。无需修改 Alma 或安装 T3 Code、Orca 的桌面应用。
 
-**当前为候选测试版。** 可[下载源码](https://github.com/zkevindev/asterion/archive/refs/heads/main.zip)并解压。准备 Go 1.23+、Swift 编译器和 Node.js 24+ 后，从项目根目录运行以下命令。
+**插件市场（待收录）**。上架后，在 Alma 的「设置 → 插件 → 插件市场」搜索 **Asterion Bridge**，安装并启用。打开「手机连接」，在 T3 Code 或 Orca 下点「下载并启动」。插件会从 GitHub Releases 下载并校验匹配版本的 Bridge，无需安装编译工具。两个服务共用同一份 Bridge。
+
+**v1.2.0 未使用 Apple Developer ID 签名，也未经过 Apple 公证。** macOS Gatekeeper 可能阻止运行。如遇拦截，请保留系统安全设置，改用下方的源码构建方式。
+
+**本地构建**。可[下载源码](https://github.com/zkevindev/asterion/archive/refs/heads/main.zip)并解压。准备 Go 1.23+、Swift 编译器和 Node.js 24+ 后，从项目根目录运行以下命令。
 
 ```sh
 bridge/mac/build.sh

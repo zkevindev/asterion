@@ -32,6 +32,7 @@ cat >"$work/files" <<'LIST'
 ./main.mjs
 ./manifest.json
 ./panel.html
+./runtime.mjs
 ./runtime/asterion-bridge
 ./runtime/asterion-pair
 ./runtime/check_mobile.mjs
@@ -40,11 +41,18 @@ LIST
 (cd "$unpacked" && find . -type f | LC_ALL=C sort) | diff "$work/files" -
 test -z "$(find "$unpacked" -type l -print -quit)"
 node --check "$unpacked/main.mjs"
+node --check "$unpacked/runtime.mjs"
 if [[ -n "${RELEASE_TAG:-}" ]]; then
   xcrun notarytool submit "$work/$name" --key "$work/notary.p8" --key-id "$APPLE_KEY_ID" --issuer "$APPLE_ISSUER_ID" --wait --output-format json >"$work/notary.json"
   node -e 'if(require(process.argv[1]).status!=="Accepted") process.exit(1)' "$work/notary.json"
 fi
+market="Asterion-Marketplace-v$version.zip"
+node bridge/mac/marketplace.mjs "$unpacked" "$work/$name" "$work/marketplace"
+node bridge/mac/check_marketplace.mjs "$work/marketplace" "$work/$name"
+ditto -c -k --norsrc "$work/marketplace" "$work/$market"
 mkdir -p dist
+cp "$work/$market" dist/
+echo "Marketplace PR files: $PWD/dist/$market"
 cp "$work/$name" dist/
 cd dist
 shasum -a 256 "$name" > "$name.sha256"

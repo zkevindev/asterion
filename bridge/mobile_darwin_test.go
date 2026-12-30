@@ -11,6 +11,27 @@ import (
 	"time"
 )
 
+func TestManagedOrcaCommandMigration(t *testing.T) {
+	h := mobileHost{exe: "/local/asterion-bridge"}
+	old := "/Users/test/.config/alma/plugins/asterion-bridge/runtime/asterion-bridge"
+	cache := "/Users/Tom's Mac/Application Support/Alma/plugin-global-storage/asterion-bridge/bridge-" + strings.Repeat("a", 64) + "/asterion-bridge"
+	for _, path := range []string{h.exe, old, cache} {
+		if !h.managedOrcaCommand(shellArg(path) + " --port 23001 --alma-history") {
+			t.Errorf("cannot migrate %q", path)
+		}
+	}
+	for _, command := range []string{
+		"opencode", "'/custom/asterion-bridge' --port 23001 --alma-history",
+		shellArg(old) + " --port 23001 --custom --alma-history",
+		shellArg(cache) + " --port 65536 --alma-history",
+		"env CUSTOM=1 " + shellArg(old) + " --port 23001 --alma-history",
+	} {
+		if h.managedOrcaCommand(command) {
+			t.Errorf("would overwrite custom command %q", command)
+		}
+	}
+}
+
 func TestT3RejectsUnexpectedGrants(t *testing.T) {
 	const host = "192.168.1.2:24241"
 	o := t3Offer{PairURL: "http://" + host + "/pair#token=test", Scopes: []string{"orchestration:read", "orchestration:operate"}, ExpiresAt: time.Now().Add(time.Minute)}

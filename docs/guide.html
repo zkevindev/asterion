@@ -72,6 +72,9 @@ dialog button:disabled{opacity:.35;cursor:default}
 </header>
 <section id="prepare"><h2><span>第 1 步</span>准备插件文件夹</h2><div>
 <p><strong>先在 Mac 上用 Alma 正常聊一句。</strong>需要 Apple Silicon、macOS 15 或更高版本，以及已配置模型的 Alma 0.4.3186 或更高版本。让 iPhone 和 Mac 连入同一个可信局域网。</p>
+<h3>通过插件市场安装（待收录）</h3>
+<p>收录后，在 Alma「设置 → 插件 → 插件市场」搜索 <strong>Asterion Bridge</strong>，安装并启用，然后直接跳到<a href="#start">启动服务</a>。目前请使用下面的本地安装步骤。</p>
+<aside class="warn">v1.2.0 未使用 Apple Developer ID 签名，也未经过 Apple 公证。Gatekeeper 可能阻止运行。如遇拦截，请保留系统安全设置并从源码构建。</aside>
 <h3>从源码构建</h3>
 <ol>
 <li>准备 Go 1.23+、Swift 编译器和 Node.js 24+。在「终端」分别运行 <code>go version</code>、<code>swiftc --version</code>、<code>node -v</code> 检查版本。</li>
@@ -103,7 +106,7 @@ dialog button:disabled{opacity:.35;cursor:default}
 <section id="start"><h2><span>第 3 步</span>启动手机服务</h2><div>
 <p>回到 Alma 对话，按 <kbd>⌘K</kbd> 搜索并打开 <strong>Asterion Bridge · 手机连接</strong>，也可点输入框工具栏的二维码图标。</p>
 <figure><a href="guide/06-entry.png"><img src="guide/06-entry.png" width="1200" height="720" alt="Alma 右侧栏中选中的二维码图标和 Asterion Bridge 手机连接标题"></a><figcaption>图 06 · 看到「手机连接」标题就进入了 Bridge 面板。</figcaption></figure>
-<p>在你要用的 App 下点<strong>「启动服务」</strong>。首次启动会下载、校验并缓存组件。T3 Code 约 164 MB，Orca 约 407 MB。两项独立运行，可以只启动一项。</p>
+<p>在你要用的 App 下点<strong>「启动服务」</strong>。市场版首次使用时点<strong>「下载并启动」</strong>，从 GitHub Releases 下载并校验两项服务共用的 Bridge。首次启动还会按需下载并缓存协议组件。T3 Code 约 164 MB，Orca 约 407 MB。两项独立运行，可以只启动一项。</p>
 <figure><a href="guide/07-first.png"><img src="guide/07-first.png" width="1200" height="720" alt="首次启动时 T3 Code 和 Orca 各有单独的启动服务按钮"></a><figcaption>图 07 · 空配置下的真实插件面板，两项服务并排展示。首次使用时两项均为「已停止」。</figcaption></figure>
 <p>等状态变成绿色「运行中」，按钮变成「显示配对码」。<strong>运行中只代表 Mac 已准备好接入。</strong>是否配对成功要看下一步的记录。</p>
 </div></section>
